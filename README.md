@@ -84,6 +84,7 @@ ctx.tools.guard((execution) => {
 - **`/dev/null` 这类伪文件放行**。它们不落盘，拦住只会让正常命令莫名失败。
 - **MSYS 写法映射回盘符**。`/d/Program Files/x` 会先转成 `D:\Program Files\x` 再判定，否则同一路径换个写法就能绕过，或者被误判成越界。
 - **Windows 的 `/flag` 不是路径**。`cmdkey /list`、`npm /x` 这类斜杠开关只在非 Windows 平台才按 POSIX 根路径判定。
+- **存在性兜底**。Windows 上单段 `/word` 且文件系统里确实不存在时，直接按开关放行（`/list`、`/f`、`/im`）；真实路径（`/c/Users/...`、`/tmp/x`）不受影响。注意这条只作用于命令文本扫描，文件工具的显式 `path` 参数永远按路径处理——写新文件时目标本来就不存在。
 
 ## 四、解决方案
 

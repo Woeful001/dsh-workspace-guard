@@ -35,6 +35,7 @@
  * 相对路径默认放行：相对路径本来就落在工具自己的 cwd（会话工作区）里。
  */
 
+import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import z from '@deepseek-ai/schemastery'
@@ -184,6 +185,21 @@ const underAny = (value, roots) => roots.some((root) => under(value, root))
 /** 路径本身就是一个根：`D:`、`D:\`、`/`。 */
 const isRootItself = (value) => /^[A-Za-z]:[\\/]?$/.test(normalize(value)) || normalize(value) === '\\' || (POSIX_ROOTS && value === '/')
 
+/**
+ * Windows 上的命令行开关形状：单段 `/word`，且系统里并不存在这个路径。
+ * `cmdkey /list`、`schtasks /f` 里的 `/list`、`/f` 属于这一类；
+ * 真实路径（`/c/Users/...`、`/tmp/x`）有后续分隔符或无斜杠，不会命中。
+ */
+const looksLikeWindowsFlag = (value) => {
+  if (process.platform !== 'win32') return false
+  if (!/^\/[A-Za-z][A-Za-z0-9_-]*$/.test(value)) return false
+  try {
+    return !fs.existsSync(value)
+  } catch {
+    return true
+  }
+}
+
 /** 系统伪文件：既不落盘，也不该被白名单规则拦。 */
 const PSEUDO_PATHS = new Set(['/dev/null', '/dev/stdout', '/dev/stderr', '/dev/zero', '/dev/random', '/dev/urandom'])
 
@@ -267,6 +283,7 @@ const collectTargets = (execution, config) => {
 }
 
 const verdict = (target, config, root) => {
+  if (looksLikeWindowsFlag(target.trim())) return undefined
   const value = normalize(toWindowsSpelling(target.trim()))
   if (!isAbsolute(value)) return undefined
 

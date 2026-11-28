@@ -1,6 +1,6 @@
 {
   "name": "dsh-workspace-guard",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "DSH plugin: refuses tool writes that land on a drive root or outside the allowed roots, with a Settings page to configure the rules.",
   "type": "module",
   "main": "index.js",
@@ -32,11 +32,11 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Woeful001/dsh-workspace-guard.git"
+    "url": "git+https://github.com/USER/dsh-workspace-guard.git"
   },
-  "homepage": "https://github.com/Woeful001/dsh-workspace-guard#readme",
+  "homepage": "https://github.com/USER/dsh-workspace-guard#readme",
   "bugs": {
-    "url": "https://github.com/Woeful001/dsh-workspace-guard/issues"
+    "url": "https://github.com/USER/dsh-workspace-guard/issues"
   },
   "keywords": [
     "dsh",
@@ -47,5 +47,5 @@
     "guard",
     "agent"
   ],
-  "author": "Woeful001"
+  "author": ""
 }
