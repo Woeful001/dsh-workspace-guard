@@ -1,0 +1,51 @@
+{
+  "name": "dsh-workspace-guard",
+  "version": "0.3.0",
+  "description": "DSH plugin: refuses tool writes that land on a drive root or outside the allowed roots, with a Settings page to configure the rules.",
+  "type": "module",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./client.js": "./client.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "README.md",
+    "LICENSE"
+  ],
+  "dsh": {
+    "manifestVersion": 1,
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web"
+    }
+  },
+  "peerDependencies": {
+    "@deepseek-ai/schemastery": "*"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Woeful001/dsh-workspace-guard.git"
+  },
+  "homepage": "https://github.com/Woeful001/dsh-workspace-guard#readme",
+  "bugs": {
+    "url": "https://github.com/Woeful001/dsh-workspace-guard/issues"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "workspace",
+    "sandbox",
+    "guard",
+    "agent"
+  ],
+  "author": "Woeful001"
+}

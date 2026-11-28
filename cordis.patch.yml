@@ -1,0 +1,23 @@
+# Bundle patch layer for dsh-workspace-guard.
+#
+# 加载方式：把本包放进 profile 的 node_modules 并加进 dsh.profile.bundles，
+# 或直接在 profile 的 cordis.patch.yml 里写同样的一条 insert。
+#
+# 这里的值是出厂默认；要改就在 profile 的 cordis.patch.yml 里用同 id 覆盖：
+#
+#   - id: workspace-guard
+#     name: dsh-workspace-guard
+#     config:
+#       requireWorkspace: true
+- insert:
+    - id: workspace-guard
+      name: dsh-workspace-guard
+      config:
+        # 拒绝一切直接落在盘根的文件（C:\a.md、D:\x.py、/tmp 之外的 /foo）。
+        driveRootWrites: true
+        # 绝对禁止的路径前缀，例如程序安装目录、桌面、用户主目录。
+        denyRoots: []
+        # 额外允许的绝对目录（requireWorkspace 打开时生效）。
+        allowRoots: []
+        # true = 只允许写入会话工作区内（最强的“别到处产文件”档位）。
+        requireWorkspace: false
