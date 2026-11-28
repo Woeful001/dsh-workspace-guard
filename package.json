@@ -32,11 +32,11 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/USER/dsh-workspace-guard.git"
+    "url": "git+https://github.com/Woeful001/dsh-workspace-guard.git"
   },
-  "homepage": "https://github.com/USER/dsh-workspace-guard#readme",
+  "homepage": "https://github.com/Woeful001/dsh-workspace-guard#readme",
   "bugs": {
-    "url": "https://github.com/USER/dsh-workspace-guard/issues"
+    "url": "https://github.com/Woeful001/dsh-workspace-guard/issues"
   },
   "keywords": [
     "dsh",
@@ -47,5 +47,5 @@
     "guard",
     "agent"
   ],
-  "author": ""
+  "author": "Woeful001"
 }

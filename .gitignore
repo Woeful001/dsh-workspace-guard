@@ -4,5 +4,3 @@ node_modules/
 .DS_Store
 .*.mjs
 CON
-.push*.mjs
-.publish*.mjs
