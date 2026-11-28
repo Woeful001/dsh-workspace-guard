@@ -142,9 +142,36 @@ WORKSPACE_GUARD_DENIED[driveRoot]: 目标路径 D:\a.md 不在允许范围。
 | `cwd: "D:\"` | 拒绝 | 拒绝 |
 | `cd "D:\Program Files\dsh" && ...` | 放行 | 放行 |
 | MSYS 写法 `/d/_tmp.md` | 拒绝（映射成盘根） | 拒绝 |
+| Windows 开关 `/list`、`/f`、`/im` | 放行 | 放行 |
+| `/dev/null` 等伪文件 | 放行 | 放行 |
+| MSYS 真路径 `/c/Users/You` | 放行 | 拒绝 requireWorkspace |
 | 工作区绝对路径 | 放行 | 放行 |
 | 带空格相对路径 `out/my report.md` | 放行 | 放行 |
 | `../escape.md` | 放行 | 拒绝 |
+
+### 开关误判回归（v0.3.1）
+
+修复前，Windows 命令行里的斜杠开关会被当成 POSIX 根路径。实测对照：
+
+| 输入 | 修复前 | 修复后·默认档 | 修复后·严格档 |
+|---|---|---|---|
+| `/list`（`cmdkey /list`） | 拒绝 `[driveRoot]` | 放行 | 放行 |
+| `/f`、`/im`（`schtasks /f`） | 拒绝 `[driveRoot]` | 放行 | 放行 |
+| `/c/Users/You` | 拒绝 `[driveRoot]` | 放行 | 拒绝 `[requireWorkspace]` |
+| `/tmp/x` | 拒绝 `[driveRoot]` | 放行 | 放行 |
+| `D:\a.md` | 拒绝 `[driveRoot]` | 拒绝 `[driveRoot]` | 拒绝 `[driveRoot]` |
+| `out/a.md` | 放行 | 放行 | 放行 |
+
+判定公式：
+
+```js
+// 三个条件同时成立，才把这段文本当成命令行开关
+platform === 'win32'
+  && /^\/[A-Za-z][A-Za-z0-9_-]*$/.test(token)   // 单段 /word
+  && !fs.existsSync(token)                       // 系统里确实没有这个路径
+```
+
+这条兜底**只作用于命令文本扫描**。文件工具的显式 `path` 参数永远按路径处理——写新文件时目标本来就不存在，若用「存在性」当免罪牌，`write D:\a.md` 会被直接放过。
 
 ## 五、和内建 `workspace-write` 的关系
 
