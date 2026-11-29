@@ -211,6 +211,16 @@ const isTemp = (value) => {
 /** 从一段命令文本里粗略抽取绝对路径（够用即可，误报的方向是「更严格」）。
  *  先取引号内的完整路径：Windows 路径常含空格，直接按空白切分会得到
  *  `D:\Program` 这种截断片段，被误判成「盘根直接子项」。 */
+const scanAbsolute = (text, found) => {
+  const pattern = /(?:^|[\s`=<>(|;&,:'"])((?:[A-Za-z]:[\\/]|\/)[^\s"'\`<>|;&,)]*)/g
+  let match
+  while ((match = pattern.exec(text)) !== null) {
+    const value = match[1]
+    if (value.length > 2) found.push(value)
+  }
+}
+
+/** 从命令文本里抽绝对路径：引号内整段优先，整段不是路径时再扫引号内容（嵌套引号场景）。 */
 const absolutePathsInCommand = (command) => {
   const found = []
 
@@ -218,17 +228,12 @@ const absolutePathsInCommand = (command) => {
   let quoted
   while ((quoted = quotedPattern.exec(command)) !== null) {
     const value = (quoted[1] ?? quoted[2] ?? '').trim()
-    if (value && isAbsolute(value)) found.push(value)
+    if (!value) continue
+    if (isAbsolute(value)) found.push(value)
+    else scanAbsolute(value, found)
   }
 
-  const unquoted = command.replace(/"[^"]*"|'[^']*'/g, ' ')
-  const pattern = /(?:^|[\s`=<>(|;&,])((?:[A-Za-z]:[\\/]|\/)[^\s"'`<>|;&,)]*)/g
-  let match
-  while ((match = pattern.exec(unquoted)) !== null) {
-    const value = match[1]
-    if (value.length > 2) found.push(value)
-  }
-
+  scanAbsolute(command.replace(/"[^"]*"|'[^']*'/g, ' '), found)
   return found
 }
 
