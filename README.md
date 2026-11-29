@@ -226,10 +226,15 @@ platform === 'win32'
 
 | 写法 | 结果 | 原因 |
 |---|---|---|
-| `echo hi > D:\a.txt` | 拒绝 `[driveRoot]` | 字面量在命令里 |
-| `python -c "open('D:/a.txt','w')"` | 拒绝 `[driveRoot]` | 嵌套引号也会被扫出来（v0.3.2 起） |
+| `cat D:\a.txt`、`type D:\a.txt` | 放行 | 读操作，不产生写入 |
+| `python -c "open('D:/a.txt')"` | 放行 | 只读打开，没有写模式 |
+| `echo hi > D:\a.txt` | 拒绝 `[driveRoot]` | 重定向是写 |
+| `python -c "open('D:/a.txt','w')"` | 拒绝 `[driveRoot]` | 写模式；嵌套引号也会被扫出来（v0.3.2 起） |
+| `copy a.txt D:\a.txt`、`mkdir D:\x` | 拒绝 `[driveRoot]` | 写类动词，取该片段里的路径 |
 | `echo hi > "$OUT/a.txt"` | 放行 | 变量展开，文本里看不到 |
 | `python make.py` | 放行 | 脚本内部写盘，守卫看不到 |
+
+命令类工具按**写意图**判定：片段里有重定向、写类动词（`copy`/`mv`/`mkdir`/`del`/`tee`/`touch`/`cd`…），或 `open(..., 'w'|'a'|'x')`，才去取路径；纯读取片段整段跳过。这与 DSH fs 围栏的语义一致——**读不设限，只限写**。
 
 最后一类是**已知边界**：真正兜住它的是沙箱（`workspace-write`），不是本插件。守卫的目标是「模型顺手写绝对路径」这个高频行为，不是恶意规避。
 

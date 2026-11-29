@@ -260,6 +260,22 @@ const denialText = (target, root, rule) => {
   ].join('')
 }
 
+/**
+ * 一段命令是否包含「写意图」：重定向、写类动词、或 open(..., 'w'|'a'|'x')。
+ * 读操作（cat / type / grep / open('x') 无写模式）不算——DSH 的 fs 围栏本身也只限写。
+ */
+/**
+ * 写类动词只在「片段开头」才算数：`x.md` 里的 `md`、`form.copy` 里的 `copy` 都不是命令。
+ */
+const WRITE_HINTS = /^\s*(?:sudo|doas|command|call|time|env\s+\S+\s+)*(tee|touch|mkdir|md|copy|cp|move|mv|robocopy|xcopy|del|erase|rm|rd|rmdir|install|ln|mklink|cd|chdir|pushd|set-location|sl|new-item|set-content|add-content|out-file)\b/i
+
+const segmentIsWrite = (segment) => {
+  if (/(?:^|[^>])>{1,2}\s*[^&\s]/.test(segment)) return true
+  if (WRITE_HINTS.test(segment)) return true
+  if (/open\s*\([^)]*,\s*['"][wax]/i.test(segment)) return true
+  return false
+}
+
 const collectTargets = (execution, config) => {
   const args = execution.arguments
   if (typeof args !== 'object' || args === null) return { targets: [], cwds: [] }
@@ -281,7 +297,14 @@ const collectTargets = (execution, config) => {
       if (typeof value === 'string' && value.trim()) cwds.push(value.trim())
     }
     const command = typeof args.command === 'string' ? args.command : typeof args.script === 'string' ? args.script : ''
-    if (command) targets.push(...absolutePathsInCommand(command))
+    if (command) {
+      // 只从「写意图」的片段里取路径；纯读取片段整段跳过。
+      for (const segment of command.split(/[;&|\n]+/)) {
+        if (!segment.trim()) continue
+        if (!segmentIsWrite(segment)) continue
+        targets.push(...absolutePathsInCommand(segment))
+      }
+    }
   }
 
   return { targets, cwds }
