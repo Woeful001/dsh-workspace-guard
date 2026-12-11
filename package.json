@@ -1,6 +1,6 @@
 {
   "name": "dsh-workspace-guard",
-  "version": "0.3.3",
+  "version": "0.3.4",
   "description": "DSH plugin: refuses tool writes that land on a drive root or outside the allowed roots, with a Settings page to configure the rules.",
   "type": "module",
   "main": "index.js",

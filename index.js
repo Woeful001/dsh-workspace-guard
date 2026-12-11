@@ -270,7 +270,8 @@ const denialText = (target, root, rule) => {
 const WRITE_HINTS = /^\s*(?:sudo|doas|command|call|time|env\s+\S+\s+)*(tee|touch|mkdir|md|copy|cp|move|mv|robocopy|xcopy|del|erase|rm|rd|rmdir|install|ln|mklink|cd|chdir|pushd|set-location|sl|new-item|set-content|add-content|out-file)\b/i
 
 const segmentIsWrite = (segment) => {
-  if (/(?:^|[^>])>{1,2}\s*[^&\s]/.test(segment)) return true
+  // `=>` 与 `->` 不是重定向：排除掉它们前面的符号再匹配。
+  if (/(?:^|[^=<>-])>{1,2}\s*[^&\s]/.test(segment)) return true
   if (WRITE_HINTS.test(segment)) return true
   if (/open\s*\([^)]*,\s*['"][wax]/i.test(segment)) return true
   return false

@@ -110,6 +110,7 @@ WORKSPACE_GUARD_DENIED[driveRoot]: 目标路径 D:\a.md 不在允许范围。
 | `python -c "open('D:/a.txt','w')"` | 拒绝 `[driveRoot]` |
 | `copy a.txt D:\a.txt`、`mkdir D:\x` | 拒绝 `[driveRoot]` |
 | `cd D:\` | 拒绝 `[driveRoot]` |
+| `node -e "f=x=>'C:/x.txt'"` | 放行（`=>` 不是重定向，0.3.4 起） |
 
 ### 4.4 Windows 上的四个细节
 
@@ -119,6 +120,8 @@ WORKSPACE_GUARD_DENIED[driveRoot]: 目标路径 D:\a.md 不在允许范围。
 - **嵌套引号**。`python -c "open('D:/a.txt','w')"` 外层引号整段不是路径，于是再进引号内容扫一遍，才看得见真正的目标。
 - **MSYS 写法**。`/d/Program Files/x` 先映射回 `D:\Program Files\x` 再判定，否则换个写法就能绕过。
 - **斜杠开关不是路径**。`cmdkey /list`、`schtasks /f` 里的 `/list`、`/f` 在 Windows 上只可能是开关：单段 `/word` 且系统里确实不存在该路径时，按开关放行。`/dev/null` 这类伪文件同理。
+
+> **装了新版还是被拦？** 先确认在跑的是不是新代码：插件模块按 URL 缓存，升级或改代码后**必须重启 DSH**，否则进程里仍是旧逻辑。拒绝文案方括号里的规则名（`[driveRoot]` / `[denyRoots]` / `[requireWorkspace]`）可以用来判断是哪条规则在拦。
 
 ## 五、档位与配置
 
