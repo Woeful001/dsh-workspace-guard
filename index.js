@@ -261,6 +261,18 @@ const denialText = (target, root, rule) => {
 }
 
 /**
+ * 结构化拒绝（DSH 0.3.0-rc.4 起，rc.5 沿用）：
+ * `ToolGuard` 可以返回 `{ reason, info }`，其中 `info` 是 `ToolErrorInfo`
+ * （name / code / reason），由管线记进结果里的 `error.info`。
+ * 0.3.0-rc.4 的 `checkGuards` 与管线同样按对象解构，所以这一形态在两版都成立。
+ */
+const WorkspaceGuardError = 'WorkspaceGuardError'
+const denialResult = (target, root, rule) => ({
+  reason: denialText(target, root, rule),
+  info: { name: WorkspaceGuardError, code: 'WORKSPACE_GUARD_DENIED', reason: rule },
+})
+
+/**
  * 一段命令是否包含「写意图」：重定向、写类动词、或 open(..., 'w'|'a'|'x')。
  * 读操作（cat / type / grep / open('x') 无写模式）不算——DSH 的 fs 围栏本身也只限写。
  */
@@ -316,15 +328,15 @@ const verdict = (target, config, root) => {
   const value = normalize(toWindowsSpelling(target.trim()))
   if (!isAbsolute(value)) return undefined
 
-  if (config.driveRootWrites && (driveRootOf(value) || isRootItself(value))) return denialText(value, root, 'driveRoot')
-  if (config.denyRoots.length > 0 && underAny(value, config.denyRoots)) return denialText(value, root, 'denyRoots')
+  if (config.driveRootWrites && (driveRootOf(value) || isRootItself(value))) return denialResult(value, root, 'driveRoot')
+  if (config.denyRoots.length > 0 && underAny(value, config.denyRoots)) return denialResult(value, root, 'denyRoots')
 
   if (config.requireWorkspace) {
     if (PSEUDO_PATHS.has(value)) return undefined
     if (isTemp(value)) return undefined
     if (config.allowRoots.length > 0 && underAny(value, config.allowRoots)) return undefined
     if (root && under(value, root)) return undefined
-    return denialText(value, root, 'requireWorkspace')
+    return denialResult(value, root, 'requireWorkspace')
   }
 
   return undefined
@@ -342,7 +354,10 @@ export function apply(ctx, rawConfig) {
     for (const cwd of cwds) {
       const value = normalize(cwd)
       if (config.driveRootWrites && isAbsolute(value) && (driveRootOf(value) || isRootItself(value))) {
-        return `WORKSPACE_GUARD_DENIED: 工作目录 ${value} 是盘根，禁止以它为 cwd 执行命令。请改用会话工作区${root ? ` ${root}` : ''}或它的子目录。`
+        return {
+          reason: `WORKSPACE_GUARD_DENIED[cwdRoot]: 工作目录 ${value} 是盘根，禁止以它为 cwd 执行命令。请改用会话工作区${root ? ` ${root}` : ''}或它的子目录。`,
+          info: { name: WorkspaceGuardError, code: 'WORKSPACE_GUARD_DENIED', reason: 'cwdRoot' },
+        }
       }
     }
 

@@ -6,6 +6,10 @@
 
 这个插件给大肥鱼装一道**产房围栏**：文件可以生，但只能在划定的地方生。它工作在工具执行层——拦下调用、当轮告诉模型该写哪里，而不是等写到一半再报错。
 
+> **兼容性**：`engines.dsh` = `^0.3.0-rc.4`（0.3.0-rc.4 与 0.3.0-rc.5 均已实机验证；0.4 起与 0.2.x 不在范围内）。
+> 0.3.0-rc.5 下用到的四个接口逐一核对过：`ctx.tools.guard()`、`sandboxPolicy.resolve({ session })`、`settings.describe()/update(ns, patch, expectedRevision)`、客户端 `settings.section` 槽。
+> 拒绝返回 `{ reason, info }` 结构化对象（`info = { name: 'WorkspaceGuardError', code: 'WORKSPACE_GUARD_DENIED', reason: '<规则名>' }`），rc.4 与 rc.5 的管线都按这个形态解构。
+
 ---
 
 ## 一、现象
