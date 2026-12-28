@@ -324,7 +324,8 @@ window.__ModuleLoader__.load({
       )
     }
 
-    const inject = ['slots', 'remote', 'remote.settings']
+    // DSH 0.4.0 起，关联服务键改用冒号：remote:settings（属性访问仍是 ctx.remote.settings）。
+    const inject = ['slots', 'remote', 'remote:settings']
 
     function apply(ctx) {
       injectedRemote = (ctx.remote && ctx.remote.settings) || null
